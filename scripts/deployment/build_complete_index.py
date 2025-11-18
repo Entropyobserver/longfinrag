@@ -86,6 +86,15 @@ def main():
         logger.error("No documents loaded. Exiting.")
         return
     
+    logger.info(f"Total documents loaded: {len(documents)}")
+    
+    index_type = "Flat"
+    if len(documents) > 100000:
+        index_type = "IVF"
+        logger.info(f"Using IVF index for {len(documents)} documents")
+    else:
+        logger.info(f"Using Flat index for {len(documents)} documents")
+    
     logger.info(f"Building embedder with model: {config.models.embedding_model}")
     embedder = DocumentEmbedder(
         model_name=config.models.embedding_model,
@@ -95,7 +104,9 @@ def main():
     logger.info("Initializing FAISS indexer")
     indexer = FAISSIndexer(
         dimension=config.models.embedding_dim,
-        index_type="IVF"
+        index_type=index_type,
+        nlist=min(config.retrieval.nlist, int(np.sqrt(len(documents)))),
+        nprobe=config.retrieval.nprobe
     )
     
     indexer = build_faiss_index(documents, embedder, indexer)

@@ -1,0 +1,28 @@
+Error: The api_key client option must be set either by passing api_key to the client or by setting the OPENAI_API_KEY environment variable
+
+Traceback (most recent call last):
+  File "/mnt/d/J/Desktop/language_technology/course/projects_AI/oil_rag_dra/123.py", line 108, in main
+    result = evaluate(
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/site-packages/ragas/_analytics.py", line 277, in wrapper
+    result = func(*args, **kwargs)
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/site-packages/ragas/evaluation.py", line 458, in evaluate
+    return run(_async_wrapper())
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/site-packages/ragas/async_utils.py", line 125, in run
+    return asyncio.run(coro)
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/asyncio/runners.py", line 44, in run
+    return loop.run_until_complete(main)
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/asyncio/base_events.py", line 649, in run_until_complete
+    return future.result()
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/site-packages/ragas/evaluation.py", line 431, in _async_wrapper
+    return await aevaluate(
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/site-packages/ragas/evaluation.py", line 173, in aevaluate
+    embeddings = embedding_factory()
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/site-packages/ragas/embeddings/base.py", line 664, in embedding_factory
+    openai_embeddings = OpenAIEmbeddings(model=model_name, base_url=base_url)
+  File "/home/x/.local/lib/python3.10/site-packages/pydantic/main.py", line 253, in __init__
+    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/site-packages/langchain_openai/embeddings/base.py", line 366, in validate_environment
+    self.async_client = openai.AsyncOpenAI(
+  File "/home/x/anaconda3/envs/oil_rag/lib/python3.10/site-packages/openai/_client.py", line 480, in __init__
+    raise OpenAIError(
+openai.OpenAIError: The api_key client option must be set either by passing api_key to the client or by setting the OPENAI_API_KEY environment variable

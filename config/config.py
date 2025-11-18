@@ -52,7 +52,7 @@ class PathConfig:
 class ModelConfig:
     embedding_model: str = "paraphrase-multilingual-mpnet-base-v2"
     reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-    generator_model: str = "google/mt5-base"
+    generator_model: str = "meta-llama/Llama-3.1-8B-Instruct"  # Decoder-only，性能最强
     device: str = field(default_factory=lambda: "cuda" if os.getenv("USE_GPU", "true").lower() == "true" else "cpu")
     embedding_dim: int = 768
     max_seq_length: int = 512
@@ -69,6 +69,9 @@ class RetrievalConfig:
     rerank_top_k: int = 50
     final_top_k: int = 20
     similarity_threshold: float = 0.5
+    index_type: str = "Flat"
+    nprobe: int = 10
+    nlist: int = 100
 
 
 @dataclass

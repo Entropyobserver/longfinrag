@@ -21,7 +21,8 @@ class BilingualReranker:
         if not documents:
             return []
         
-        pairs = [[query, doc["text"]] for doc in documents]
+        texts = [self._get_text(doc) for doc in documents]
+        pairs = [[query, text] for text in texts]
         scores = self.model.predict(pairs)
         
         for doc, score in zip(documents, scores):
@@ -34,3 +35,19 @@ class BilingualReranker:
         )
         
         return reranked[:top_k]
+    
+    def _get_text(self, doc: Dict) -> str:
+        if "text" in doc and doc["text"]:
+            return doc["text"]
+        
+        title = doc.get("title", "")
+        content = doc.get("content", "")
+        
+        if title and content:
+            return f"{title} {content}"
+        elif title:
+            return title
+        elif content:
+            return content
+        else:
+            return ""

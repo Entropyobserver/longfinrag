@@ -17,7 +17,7 @@ class BM25Retriever:
         self.language = language
         
         self.tokenized_corpus = [
-            self._tokenize(doc.get("text", "")) 
+            self._tokenize(self._get_text(doc)) 
             for doc in documents
         ]
         
@@ -27,6 +27,22 @@ class BM25Retriever:
             doc.get("id", f"doc_{i}"): i 
             for i, doc in enumerate(documents)
         }
+    
+    def _get_text(self, doc: Dict) -> str:
+        if "text" in doc and doc["text"]:
+            return doc["text"]
+        
+        title = doc.get("title", "")
+        content = doc.get("content", "")
+        
+        if title and content:
+            return f"{title} {content}"
+        elif title:
+            return title
+        elif content:
+            return content
+        else:
+            return ""
     
     def _tokenize(self, text: str) -> List[str]:
         text = text.lower()

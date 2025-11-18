@@ -31,12 +31,21 @@ class HybridRetriever:
                  query: str, 
                  k: Optional[int] = None,
                  use_bm25: bool = True,
-                 use_reranker: bool = True) -> Tuple[List[Dict], List[float]]:
+                 use_reranker: bool = True,
+                 lang_filter: Optional[str] = None) -> Tuple[List[Dict], List[float]]:
         k = k if k is not None else self.final_k
         if use_bm25 and self.bm25_retriever:
             documents, scores = self._hybrid_retrieve(query)
         else:
             documents, scores = self._dense_only_retrieve(query)
+        
+        if lang_filter:
+            filtered = [(d, s) for d, s in zip(documents, scores) if d.get('lang') == lang_filter]
+            if filtered:
+                documents, scores = zip(*filtered)
+                documents = list(documents)
+                scores = list(scores)
+        
         if use_reranker and self.reranker and len(documents) > 0:
             rerank_input_k = min(len(documents), max(k * 2, 50))
             documents = self.reranker.rerank(query, documents[:rerank_input_k], top_k=k)

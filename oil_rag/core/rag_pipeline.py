@@ -1,6 +1,6 @@
 import torch
 from typing import Dict, List, Optional, Tuple
-from oil_rag.retrieval.retriever import HybridRetriever
+from oil_rag.retrieval.hybrid_retriever import HybridRetriever
 from oil_rag.models.dynamic_lora import DynamicLoRAModel
 from oil_rag.models.dra_controller import DRAController, FeatureExtractor
 
@@ -59,7 +59,22 @@ class DRARAGPipeline:
         
         context_text = self._format_context(documents)
         
-        prompt = f"Question: {query}\n\nContext: {context_text}\n\nAnswer:"
+        # 根据模型类型格式化prompt
+        if self.generator.is_decoder_only:
+            # Llama-3.1-Instruct格式
+            prompt = f"""<|begin_of_text|><|start_header_id|>system<|end_header_id|>
+
+You are a helpful AI assistant specialized in oil and gas industry. Answer questions based on the provided context. Be concise and accurate.<|eot_id|><|start_header_id|>user<|end_header_id|>
+
+Context:
+{context_text}
+
+Question: {query}<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+"""
+        else:
+            # T5格式（原来的）
+            prompt = f"Question: {query}\n\nContext: {context_text}\n\nAnswer:"
         
         inputs = self.generator.tokenizer(
             prompt,
@@ -78,7 +93,21 @@ class DRARAGPipeline:
                 early_stopping=True
             )
         
-        answer = self.generator.tokenizer.decode(outputs[0], skip_special_tokens=True)
+        # 解码答案
+        if self.generator.is_decoder_only:
+            # Llama: 需要跳过输入部分，只保留生成的新内容
+            full_text = self.generator.tokenizer.decode(outputs[0], skip_special_tokens=True)
+            # 提取assistant回复部分
+            if "<|start_header_id|>assistant<|end_header_id|>" in full_text:
+                answer = full_text.split("<|start_header_id|>assistant<|end_header_id|>")[-1].strip()
+            else:
+                # 如果没有找到标记，去掉prompt部分
+                prompt_length = inputs['input_ids'].shape[1]
+                answer_ids = outputs[0][prompt_length:]
+                answer = self.generator.tokenizer.decode(answer_ids, skip_special_tokens=True)
+        else:
+            # T5: 直接解码
+            answer = self.generator.tokenizer.decode(outputs[0], skip_special_tokens=True)
         
         confidence = self._compute_confidence(retrieval_scores, rerank_scores)
         

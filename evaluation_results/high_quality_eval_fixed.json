@@ -1,0 +1,243 @@
+{
+  "total": 3480,
+  "recall_at_k": {
+    "R@1": 0.0,
+    "R@5": 0.007471264367816092,
+    "R@10": 0.009195402298850575,
+    "R@20": 0.013218390804597701
+  },
+  "mrr": 0.004012788347387205,
+  "by_conf": {
+    "high": {
+      "count": 3480,
+      "recall": {
+        "R@1": 0.0,
+        "R@5": 0.007471264367816092,
+        "R@10": 0.009195402298850575,
+        "R@20": 0.013218390804597701
+      }
+    }
+  },
+  "failures": [
+    {
+      "en_id": "2010_000052_en",
+      "no_id": "2010_000023_no",
+      "conf": "high",
+      "score": 0.7887647747993469,
+      "en_text": "2 4 New organisational structure as from January 2011\nA new corporate structure was implemented with",
+      "no_text": "Ny organisasjonsstruktur fra januar 2011    \nEn ny organisasjonsstruktur for hele konsernet ble innf",
+      "top3": [
+        {
+          "id": "2010_000052_en",
+          "sim": 0.0
+        },
+        {
+          "id": "2024_000049_no",
+          "sim": 0.33766353130340576
+        },
+        {
+          "id": "2024_000049_en",
+          "sim": 0.34939414262771606
+        }
+      ]
+    },
+    {
+      "en_id": "2011_000053_en",
+      "no_id": "2011_000010_no",
+      "conf": "high",
+      "score": 0.7715113759040833,
+      "en_text": "The figure below illustrates the new corporate structure:    \n \n \nChief Executive\nOfficer\nHelge Lund",
+      "no_text": "Helge Lund\nTove Stuhr Sjøblom\nTorgrim Reitan\nStavanger\nStavanger\nPeter Mellbye\nØystein Michelsen\nBil",
+      "top3": [
+        {
+          "id": "2011_000053_en",
+          "sim": 0.0
+        },
+        {
+          "id": "2014_000688_en",
+          "sim": 0.29714101552963257
+        },
+        {
+          "id": "2014_000688_no",
+          "sim": 0.2984235882759094
+        }
+      ]
+    },
+    {
+      "en_id": "2011_000065_en",
+      "no_id": "2011_000009_no",
+      "conf": "high",
+      "score": 0.8350175619125366,
+      "en_text": "2 Our corporate strategy\nStatoil aims to grow and enhance value through its technology-focused upstr",
+      "no_text": "I det videre arbeidet med å utvikle selskapets virksomhet, tar Statoil sikte på å styrke porteføljen",
+      "top3": [
+        {
+          "id": "2011_000065_en",
+          "sim": 0.0
+        },
+        {
+          "id": "2012_000037_en",
+          "sim": 0.05179101228713989
+        },
+        {
+          "id": "2012_000037_no",
+          "sim": 0.1037743091583252
+        }
+      ]
+    },
+    {
+      "en_id": "2011_000074_en",
+      "no_id": "2011_000072_no",
+      "conf": "high",
+      "score": 0.787390947341919,
+      "en_text": "In the short term, we are making \nconsiderable efforts to maximise the value of our gas in this mark",
+      "no_text": "Statoil har et positivt syn på gass som energikilde på lang sikt Produksjonen av gass internt i EU g",
+      "top3": [
+        {
+          "id": "2011_000074_en",
+          "sim": -1.1920928955078125e-07
+        },
+        {
+          "id": "2012_000163_en",
+          "sim": 0.23133671283721924
+        },
+        {
+          "id": "2016_000047_en",
+          "sim": 0.24634486436843872
+        }
+      ]
+    },
+    {
+      "en_id": "2011_000354_en",
+      "no_id": "2011_000356_no",
+      "conf": "high",
+      "score": 0.7718561887741089,
+      "en_text": "3 9 Proved oil and gas reserves\nProved oil and gas reserves were estimated to be 5,426 mmboe at year",
+      "no_text": "desember 2010\t\n - \t\n - \t\n - \t\n - \t\n - \n\t\n\t\n\t\n\t\nRevisjoner av tidligere anslag og forbedret utvinning",
+      "top3": [
+        {
+          "id": "2011_000354_en",
+          "sim": -1.1920928955078125e-07
+        },
+        {
+          "id": "2014_000233_en",
+          "sim": 0.008176922798156738
+        },
+        {
+          "id": "2013_000232_en",
+          "sim": 0.01266491413116455
+        }
+      ]
+    },
+    {
+      "en_id": "2012_000037_en",
+      "no_id": "2012_000010_no",
+      "conf": "high",
+      "score": 0.918503999710083,
+      "en_text": "2 Our corporate strategy\nStatoil aims to grow and enhance value through its technology-focused upstr",
+      "no_text": "Statoil tar sikte på å øke og forbedre verdiskapingen gjennom en teknologifokusert oppstrømsstrategi",
+      "top3": [
+        {
+          "id": "2012_000037_en",
+          "sim": 0.0
+        },
+        {
+          "id": "2011_000065_en",
+          "sim": 0.051790833473205566
+        },
+        {
+          "id": "2012_000037_no",
+          "sim": 0.08149588108062744
+        }
+      ]
+    },
+    {
+      "en_id": "2012_000045_en",
+      "no_id": "2012_000005_no",
+      "conf": "high",
+      "score": 0.7678523063659668,
+      "en_text": "The strategic focus in these endeavours will be to access exploration acreage and unconventional res",
+      "no_text": "Strategisk porteføljeoptimalisering gjennomført i 2012 underbygger vår evne til å omplassere kapital",
+      "top3": [
+        {
+          "id": "2012_000045_en",
+          "sim": -1.1920928955078125e-07
+        },
+        {
+          "id": "2024_000125_en",
+          "sim": 0.2940320372581482
+        },
+        {
+          "id": "2022_000079_en",
+          "sim": 0.31300294399261475
+        }
+      ]
+    },
+    {
+      "en_id": "2012_000050_en",
+      "no_id": "2012_000006_no",
+      "conf": "high",
+      "score": 0.7949023246765137,
+      "en_text": "2 4 Group outlook\nStatoil's defined ambition is to grow equity production towards 2020 Equity produc",
+      "no_text": "Statoil har som ambisjon å nå en egenproduksjon på mer enn 2,5 millioner fat oljeekvivalenter per da",
+      "top3": [
+        {
+          "id": "2012_000050_en",
+          "sim": -1.1920928955078125e-07
+        },
+        {
+          "id": "2015_000050_en",
+          "sim": 0.19592267274856567
+        },
+        {
+          "id": "2014_000058_en",
+          "sim": 0.20535945892333984
+        }
+      ]
+    },
+    {
+      "en_id": "2012_000061_en",
+      "no_id": "2012_000011_no",
+      "conf": "high",
+      "score": 0.8193003535270691,
+      "en_text": "3 4 Corporate structure\nStatoil's operations are managed through the following business areas:     \n",
+      "no_text": "Som \noperatør er Statoil ansvarlig for om lag 71 % av all produksjon av olje og gass på norsk sokkel",
+      "top3": [
+        {
+          "id": "2013_000063_en",
+          "sim": 5.960464477539063e-08
+        },
+        {
+          "id": "2012_000061_en",
+          "sim": 5.960464477539063e-08
+        },
+        {
+          "id": "2015_000061_en",
+          "sim": 0.002814948558807373
+        }
+      ]
+    },
+    {
+      "en_id": "2012_000065_en",
+      "no_id": "2012_000145_no",
+      "conf": "high",
+      "score": 0.8875575065612793,
+      "en_text": "On 19 June 2012, Statoil ASA sold its 54% shareholding in Statoil Fuel & Retail ASA (SFR) Up until t",
+      "no_text": "I andre kvartal 2012 avviklet Statoil FR-segmentet ved salg av Statoil ASA sin eierandel på 54 prose",
+      "top3": [
+        {
+          "id": "2012_000065_en",
+          "sim": 0.0
+        },
+        {
+          "id": "2014_000796_en",
+          "sim": 0.10876351594924927
+        },
+        {
+          "id": "2010_000353_no",
+          "sim": 0.11065304279327393
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-from typing import List, Union
+from typing import List, Union, Dict
 import numpy as np
 from sentence_transformers import SentenceTransformer
 import torch
@@ -40,8 +40,27 @@ class DocumentEmbedder:
 
     def embed_documents(
         self,
-        documents: List[dict],
+        documents: List[Dict],
         text_field: str = "text"
     ) -> np.ndarray:
-        texts = [doc[text_field] for doc in documents]
+        texts = [self._get_text(doc, text_field) for doc in documents]
         return self.embed_texts(texts, show_progress=True)
+    
+    def _get_text(self, doc: Dict, text_field: str = "text") -> str:
+        if text_field in doc and doc[text_field]:
+            return doc[text_field]
+        
+        if "text" in doc and doc["text"]:
+            return doc["text"]
+        
+        title = doc.get("title", "")
+        content = doc.get("content", "")
+        
+        if title and content:
+            return f"{title} {content}"
+        elif title:
+            return title
+        elif content:
+            return content
+        else:
+            return ""

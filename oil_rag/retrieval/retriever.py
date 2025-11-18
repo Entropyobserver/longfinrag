@@ -25,7 +25,7 @@ class BilingualRetriever:
             self.index[language] = []
             self.chunks[language] = []
         
-        texts = [doc["text"] for doc in documents]
+        texts = [self._get_text(doc) for doc in documents]
         embeddings = self.model.encode(
             texts,
             batch_size=32,
@@ -85,3 +85,19 @@ class BilingualRetriever:
             primary_language: primary_results,
             secondary_language: secondary_results
         }
+    
+    def _get_text(self, doc: Dict) -> str:
+        if "text" in doc and doc["text"]:
+            return doc["text"]
+        
+        title = doc.get("title", "")
+        content = doc.get("content", "")
+        
+        if title and content:
+            return f"{title} {content}"
+        elif title:
+            return title
+        elif content:
+            return content
+        else:
+            return ""
