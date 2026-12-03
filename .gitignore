@@ -1,38 +1,37 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-*.egg-info/
-
-# Environment
+# Secrets and local environments
 .env
+.env.*
+!.env.example
+.venv/
 venv/
 env/
-ENV/
+*.pem
+*.key
 
-# Models & Data (large files)
-models/lora_oil_rag/
-models/*.pkl
-models/*.bin
+# Generated outputs and source documents
+data/*
+!data/README.md
+**/results/
+**/tmp/
+**/paper/
+**/model-cache/
+models/
+*.pdf
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.pkl
 *.npy
 
-# Logs
+# Caches and local-only copies
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+**/_archive/
+.codex_build/
+.gradio/
 *.log
-logs/
-
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
+*.tmp
 .DS_Store
 Thumbs.db
-
-# Temporary files
-tmp/
-temp/
-*.tmp

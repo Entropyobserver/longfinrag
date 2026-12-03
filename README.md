@@ -1,123 +1,59 @@
-# 🛢️ Oil & Gas RAG System with Dynamic Rank Adaptation (DRA)
+# LongFinRAG
 
-## 📋 项目概述
+Code for PDF inspection, evidence preparation and diagnostic retrieval/QA experiments over annual reports.
 
-这是一个基于动态秩适应(DRA)技术的石油天然气公司报告智能问答系统。系统能够根据查询复杂度动态调整模型参数，实现高效的检索增强生成。
+This replaces the repository's earlier Oil RAG/DRA working tree. Git history is retained. The other four research projects are not included.
 
-## 🎯 核心特性
+## Layout
 
-- **🧠 智能参数调整**: DRA技术实现19.1% F1分数提升
-- **🌐 双语支持**: 英语和挪威语双语检索
-- **⚡ 高性能**: 2,646查询/秒的处理能力
-- **🎨 友好界面**: Streamlit Web应用
-- **📊 完整评估**: 多维度性能分析
+- `projects/finrag-benchmark/scripts/`: active research scripts, including the revised file/page audits and the small financial-extraction prototype.
+- `projects/finrag-benchmark/tests/`: synthetic regression tests; no model, PDF download or API call is needed.
+- `projects/finrag-benchmark/code-notes/`: English-first, then Chinese walkthroughs of scripts 01 and 02.
+- `projects/finrag-benchmark/release/source_manifest.csv`: original 15 reports, with official URLs and checksums.
+- `data/`: local-only location for downloaded PDFs and derived text; not bundled.
 
-## 🚀 快速开始
+## Test the code
 
-### 环境设置
+From the repository root, using Python 3.10 or later:
+
 ```bash
-# 创建环境
-conda create -n oil_rag python=3.9
-conda activate oil_rag
-
-# 安装依赖
-cd oil_rag_dra/
-pip install -e .
+python -m pip install "pymupdf>=1.24.3"
+python -m unittest discover -s projects/finrag-benchmark/tests -p "test_*.py" -v
 ```
 
-### 运行系统
+The tests cover page-audit behavior and the narrow financial-extraction example. Passing tests do not establish correctness of all reports, labels or historical experiment results.
+
+## Reconstruct local inputs
+
 ```bash
-# 启动Web界面
-streamlit run apps/web/streamlit_app.py
-
-# 运行评估
-python "New folder/evaluate_qa_simple.py"
-
-# DRA性能测试
-python "New folder/dra_enhanced_rag.py"
+cd projects/finrag-benchmark
+python scripts/release/02_download_and_verify_reports.py
+python scripts/01_data_preparation/00_pdf_extraction/01_audit/01_build_pdf_inventory.py
+python scripts/01_data_preparation/00_pdf_extraction/01_audit/02_audit_pages.py
 ```
 
-## 📊 性能指标
+The downloader contacts official source URLs and verifies files. PDFs remain on your machine. Scripts write local outputs under `data/` and `results/`. Do not run these commands against results you want to preserve without first choosing separate output paths where supported.
 
-| 指标 | 基线 | DRA增强 | 提升 |
-|------|------|---------|------|
-| F1分数 | 0.052 | 0.062 | **+19.1%** |
-| 响应时间 | 0.028s | 0.031s | -10.7% |
-| 处理能力 | - | 2,646 q/s | **新增** |
+For retrieval/model experiments, install `projects/finrag-benchmark/requirements.txt` in a dedicated environment. Model downloads and hosted inference may require additional resources or costs. Hosted model availability is not guaranteed.
 
-## 🏗️ 系统架构
+The information-extraction prototype reads two selected units from a locally reconstructed `rag_units.jsonl`. Its standard-library tests run without that corpus; the real-data example requires it. See its [instructions](projects/finrag-benchmark/scripts/01_data_preparation/02_information_extraction/README.md).
 
-```
-oil_rag_dra/
-├── oil_rag/           # 核心业务逻辑
-│   ├── core/          # RAG管道和DRA控制
-│   ├── models/        # 动态LoRA模型
-│   ├── retrieval/     # 检索系统
-│   └── evaluation/    # 评估框架
-├── apps/              # 应用接口
-│   ├── web/          # Streamlit界面
-│   └── api/          # REST API
-├── data/             # 数据管理
-├── experiments/      # 实验代码
-└── evaluation_results/ # 评估结果
-```
+## Scope and limitations
 
-## 🔬 核心技术
+This is a **code-only research snapshot**, not a new or corrected benchmark-data release. The 720-question data, extracted report text, model outputs, participant/audit records, paper drafts and experimental results are intentionally excluded. Several historical stages require local intermediate files and manual annotations; there is no claim of one-command reproduction from this snapshot.
 
-### Dynamic Rank Adaptation (DRA)
-- 查询复杂度分析
-- 神经网络秩值预测
-- 动态LoRA参数调整
+File/page audits have focused regression tests. Most later research scripts have not yet been individually re-audited. Page-level text, image and table-candidate flags are heuristics, not human quality judgments. In particular, table detection can both miss tables and flag graphics.
 
-### 检索增强生成
-- 双语语义检索
-- FAISS向量索引
-- 上下文感知生成
+Before loading other reports, use a separate source manifest and output inventory. The default manifest preserves the original 2010–2024 paper scope.
 
-## 📈 实验结果
+## Security and licensing
 
-详见 `evaluation_results/` 目录：
-- `dra_comprehensive_analysis.json` - 完整DRA分析
-- `f1_improvement_analysis.json` - F1提升分析
-- `commercial_viability_analysis.json` - 商业可行性
+Never commit `.env`, tokens, source PDFs or derived publisher text. Use `.env.example` only as a blank template. The old repository tracked an environment file; removing it from the current tree does not erase historical commits. Rotate any credentials that were real and exposed. This update does not rewrite history.
 
-## 🤝 相关项目
+Code uses the MIT license. The separate [data-license policy](projects/finrag-benchmark/release/DATA_LICENSE.md) excludes publisher-owned report text; no report redistribution permission is implied.
 
-本项目与机器翻译项目协同工作：
-- **MT项目路径**: `../mt_oil/experiments/lora/mt_oli_en_no/`
-- **共享术语数据**: 高质量英挪术语对齐
-- **协同优化**: 翻译+检索双重增强
+## 中文
 
-## 📚 文档
+本次只更新 LongFinRAG 代码，不包含另外四个项目、原始年报、抽取原文、模型、论文和私有审计记录。旧版 DRA 文件从最新版本移除，历史提交保留。
 
-- [DRA实现报告](docs/DRA_Implementation_Report.md)
-- [项目架构概览](docs/project_architecture_overview.json)
-- [API文档](docs/api_documentation.md)
-
-## 🛠️ 开发指南
-
-### 目录结构说明
-- `New folder/` - 主要执行脚本（待整理）
-- `oil_rag/` - 核心模块代码
-- `apps/` - 用户界面和API
-- `tests/` - 单元测试
-
-### 代码规范
-- 遵循PEP 8代码风格
-- 使用类型注解
-- 完整的文档字符串
-
-## ⚠️ 已知问题
-
-- [ ] 配置文件需要完善
-- [ ] `New folder` 中的文件需要重新组织
-- [ ] 项目依赖关系需要清理
-- [ ] 测试覆盖率需要提升
-
-## 📄 许可证
-
-MIT License - 详见 [LICENSE](LICENSE) 文件
-
----
-
-**状态**: 🚀 活跃开发中 | **版本**: v0.1.0 | **更新**: 2025-10-19
+先运行测试，再按需下载并重建本地数据。第 01、02 步已有测试；后续脚本尚未全部逐个审计。本次没有发布“已修复的 720 题”，也不保证所有历史实验可以一键复现。代码讲解入口在 `projects/finrag-benchmark/code-notes/`。
