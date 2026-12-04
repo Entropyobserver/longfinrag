@@ -1,0 +1,222 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\setlength{\linenumbersep}{0.4cm}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\title{LongFinRAG: A Benchmark for Finding the Right Evidence in Annual Reports}
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Retrieval-augmented generation (RAG) can find relevant passages but still miss the evidence needed to answer a question. In long annual reports, similar information appears across years, while an answer may depend on a specific page, object, or several pieces of evidence.
+
+We present LongFinRAG, a benchmark built from 15 consecutive Equinor/Statoil annual reports. It contains 720 questions, including 660 answerable questions linked to evidence in the original PDFs. All 720 questions are screened by humans. Separate two-annotator audits check PDF extraction and QA quality, and flagged questions are corrected before release.
+
+Knowing the reference year improves retrieval, but finding complete evidence remains difficult. On multi-evidence questions, year-filtered BM25 finds at least one required object in the top 10 for 91.1\% of questions, but all required objects for only 53.3\%. Better retrieved evidence improves answer accuracy, although even oracle text evidence leaves some layout-sensitive questions unresolved.
+
+LongFinRAG helps researchers examine where retrieval fails: at the report, page, object, or complete-evidence level.
+\end{abstract}
+
+\begin{figure}[!t]
+\centering
+\input{figures/fig01_pipeline.tex}
+\caption{LongFinRAG construction. Annual-report PDFs are converted into traceable retrieval units and questions, with separate PDF and QA quality audits.}
+\label{fig:short-pipeline}
+\end{figure}
+
+\section{Introduction}
+A retrieval system can find relevant information and still fail to answer a question correctly. In annual reports, similar information appears across years, pages, and tables. A system may find the right topic but the wrong year, select the wrong table, or retrieve only part of the evidence needed to answer a question.
+
+These challenges make annual reports a demanding test for retrieval-augmented generation (RAG). However, many RAG evaluations measure retrieval as a single outcome, making it difficult to tell whether a system failed to find the right report, page, or evidence object.
+
+We introduce \textit{LongFinRAG}, a PDF-to-benchmark pipeline and benchmark built from 15 consecutive English annual reports from Equinor/Statoil, covering the report years 2010--2024. The benchmark contains 720 questions; each of its 660 answerable questions is linked to a source report, page, and evidence object in the original PDFs. Focusing on one company allows us to study the challenge of distinguishing similar disclosures across years.
+
+Our experiments show that the reference-year filter improves retrieval, but finding the right report is not enough. For multi-evidence questions, finding one required object is much easier than finding the complete evidence set. Better retrieval also improves answer accuracy, although even oracle text evidence does not solve every question.
+
+LongFinRAG makes these failures measurable through three contributions:
+\begin{itemize}
+    \item \textbf{An auditable PDF-to-RAG pipeline} that preserves report-, page-, and object-level provenance, with a separate audit of extraction quality.
+    \item \textbf{A human-checked 720-question benchmark} covering nine question types, including numerical, table-grounded, multi-evidence, layout-sensitive, and unanswerable questions. All items are screened, and a two-annotator QA audit checks answer and evidence quality.
+    \item \textbf{A diagnostic evaluation} that distinguishes failures at the report, page, and object levels, compares finding any required evidence with finding all of it, and measures how evidence quality affects answer accuracy.
+\end{itemize}
+
+\section{Related Work}
+RAG combines retrieval and generation to support grounded answers \citep{lewis2020rag}. Common methods include BM25, dense retrieval, and reranking \citep{robertson2009probabilistic,karpukhin2020dpr,nogueira2019passage}. Qasper and hierarchical retrieval studies also examine how to locate evidence in long documents \citep{dasigi2021qasper,choe2025hirec,chen2026hcrag}. LongFinRAG evaluates retrieval at the report, page, and object levels and tests whether all required evidence is retrieved, rather than proposing a new retriever.
+
+Financial QA resources include FinQA, TAT-QA, FinanceBench, ARQA, LEDGER, and FinMRAGBench \citep{chen2021finqa,zhu2021tatqa,islam2023financebench,wang2026arqa,moslonka2026ledger,yang2026finmragbench}. LongFinRAG uses 15 consecutive reports from one entity to study cross-year confusion while preserving fine-grained evidence provenance and separate PDF and QA audits. Appendix~\ref{app:related} compares the resources' scope, evidence labels, and quality checks.
+
+\section{Benchmark and Evaluation}
+\paragraph{Construction and quality control.}
+Figure~\ref{fig:short-pipeline} summarizes the pipeline. From 15 annual-report PDFs (4,369 pages), we extract 100,150 layout objects and retain 41,736 searchable units, each linked by a deterministic ID to its source report, page, and object.
+
+We construct questions from selected evidence under report-year and question-type quotas. All 720 items undergo human screening: reviewers reject unclear or template-like questions, drafts without enough supporting evidence, weak multi-evidence questions, and table questions without enough context. Replacements keep the same quotas. The final benchmark contains 720 unique questions across nine types: 660 answerable questions and 60 unanswerable questions. Each answerable item keeps its reference report, page, object ID, and evidence text, so retrieval can be checked against the original PDF.
+
+Two annotators independently audit a stratified sample of 100 PDF pages. They agree on 87 page labels ($\kappa=0.745$). After adjudication, 95 pages are usable for RAG. This is a usability judgment, not an extraction accuracy score. Only 31 of 48 audited tables are usable, making complex tables the main weakness.
+
+We separately check QA reliability. Two annotators independently review a stratified sample of 100 questions from all nine types for answer correctness, evidence support, question type, and overall usability. For table and layout questions, they check the cited PDF pages. Raw agreement is 98--100\% and Gwet's AC1 is 0.976--1.000. Cohen's $\kappa$ is lower for evidence support because most labels are positive (Appendix~\ref{app:construction}). These measure annotator agreement, not answer accuracy. The audit identifies 12 unusable items; they are corrected or replaced and pass follow-up review. A second, non-overlapping sample of 100 final items contains no unusable questions. This second check is a quality spot check, not another agreement study. Appendix~\ref{app:construction} provides the question distribution, agreement coefficients, and construction details.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig02_evaluation_framework.pdf}
+\caption{Two evaluation paths. Retrieval experiments localize evidence on 660 answerable questions; end-to-end QA tests four evidence conditions on all 720 questions.}
+\label{fig:short-evaluation}
+\end{figure*}
+
+\paragraph{Retrieval protocol.}
+We evaluate all 660 answerable questions using either all 15 reports (\textit{without year filter}) or only the reference-year report (\textit{with reference-year filter}). The latter is an oracle search-scope diagnostic, not an assumption that the year is always known in practice. We compare BM25, dense retrieval, reciprocal-rank-fusion hybrids, page-to-object retrieval, and cross-encoder reranking, as well as object, page, and window retrieval units. Exact-object Recall@$k$ is the fraction of questions with a reference object in the top $k$ results, whereas page recall accepts any result on a reference page. For multi-evidence questions, \textit{any} requires at least one reference object and \textit{all} requires every reference object. Full model lists, metrics, and tests appear in Appendix~\ref{app:retrieval}.
+
+\paragraph{Answer protocol.}
+A fixed generator (\texttt{nvidia/nemotron-3-ultra-550b-a55b}) answers all 720 questions under four evidence conditions: no retrieved evidence, BM25-year evidence, hybrid retrieval with MiniLM reranking, and annotated oracle text evidence. This gives 2,880 generated answers. The generator uses temperature 0 and a 256-token output limit. Evidence-based conditions provide up to five objects; the generator may abstain when the evidence is insufficient. A calibrated evaluator compares each answer with the reference answer and its supplied evidence. It does not see the condition name, and the answers are shuffled before evaluation. Agreement with human-reviewed correctness labels is 94\% on a 100-answer calibration sample. Appendix~\ref{app:qa-protocol} provides the prompts, model details, and full evaluation protocol.
+
+\section{Experimental Results}
+Figure~\ref{fig:short-evaluation} separates evidence retrieval from end-to-end QA.
+\paragraph{Finding the right report.}
+Searching only the reference-year report improves retrieval for every method (Table~\ref{tab:short-retrieval}). This removes one source of confusion: similar information from other years. But knowing the right report does not guarantee that the system finds the right evidence within it.
+
+\begin{table}[!ht]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Retriever & All reports & Reference year \\
+\midrule
+BM25 & 0.524 & 0.765 \\
+BGE-M3 & 0.715 & 0.830 \\
+BM25+BGE & 0.711 & 0.842 \\
+BM25+E5 & 0.671 & \textbf{0.845} \\
+\bottomrule
+\end{tabular}
+\caption{Exact-object Recall@10 on 660 answerable questions. The remaining baselines and metrics are in Appendix~\ref{app:retrieval}.}
+\label{tab:short-retrieval}
+\end{table}
+
+\paragraph{Choosing the retrieval unit.}
+We next keep the report fixed and compare objects, pages, page windows, and object windows (Table~\ref{tab:short-units}). Pages cover the reference evidence most often, while object windows reach the correct page most often. The best unit therefore depends on what we want to find. Pages also contain more text than objects, so higher coverage does not necessarily mean more precise retrieval.
+
+\begin{table}[!ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+BM25-year unit & Evidence R@10 & Page R@10 \\
+\midrule
+Object & 0.765 & 0.858 \\
+Page & \textbf{0.912} & 0.912 \\
+Page window & 0.885 & 0.885 \\
+Object window & 0.892 & \textbf{0.924} \\
+\bottomrule
+\end{tabular}
+\caption{Retrieval-unit comparison under the reference-year filter. Evidence R@10 counts chunks containing a reference object.}
+\label{tab:short-units}
+\end{table}
+
+\paragraph{Where retrieval fails.}
+\textit{Wrong location.} Table~\ref{tab:short-errors} places each question in one of five categories based on its top-10 results. The year filter removes wrong-report errors for BM25, but wrong-page and wrong-object errors remain. With the filter, BM25 finds an exact reference object for 76.5\% of questions; for another 9.2\%, it reaches the correct report but not the correct page.
+
+For example, a 2011 question asks about the purpose of the net-debt ratio. BM25-year reaches the correct page but misses the reference object; BGE-M3-year and BM25+BGE retrieve that object. A page-only score would hide this difference.
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+BM25 top-10 outcome & All reports & Reference year \\
+\midrule
+Exact object & 52.4\% & 76.5\% \\
+Right page, wrong object & 8.8\% & 9.2\% \\
+Adjacent page & 6.7\% & 5.0\% \\
+Right report, wrong page & 23.6\% & 9.2\% \\
+Wrong report & 8.5\% & 0.0\% \\
+\bottomrule
+\end{tabular}
+\caption{Mutually exclusive outcomes on 660 answerable questions. Percentages may not sum to 100 because of rounding.}
+\label{tab:short-errors}
+\end{table}
+
+\textit{Wrong rank.} Sometimes the correct evidence is in the results, but not at the top. For BM25-year, MiniLM reranking raises exact-object Recall@1 from 0.411 to 0.647 (Appendix Table~\ref{tab:short-rerank}). It cannot help when the correct evidence was never retrieved.
+
+\textit{Missing evidence.} On the 90 multi-evidence questions, BM25-year finds at least one required object for 91.1\% of questions, but all required objects for only 53.3\% (Figure~\ref{fig:short-completeness}). Finding something relevant does not mean finding enough to answer.
+
+\begin{figure}[!ht]
+\raggedright
+\includegraphics[width=0.82\linewidth]{figures/fig04_evidence_completeness.pdf}
+\caption{Any- versus all-evidence Recall@10 on 90 multi-evidence questions. All methods use the reference-year filter; hybrid results use RRF fusion.}
+\label{fig:short-completeness}
+\end{figure}
+
+\paragraph{From evidence to answers.}
+Hybrid retrieval with reranking raises answer accuracy from 58.9\% with BM25-year to 71.4\% (Table~\ref{tab:short-qa}). Multi-evidence questions show a larger gap between hybrid retrieval and annotated evidence (Table~\ref{tab:short-by-type}). This is consistent with missing evidence limiting some answers.
+
+Annotated text evidence still does not answer every question. Most remaining failures are abstentions on layout-sensitive questions. All annotated objects were provided without truncation, but extracted text may lose page layout, and an annotated object may contain only part of the information visible on the page. Annotated text is therefore not a guaranteed upper bound for these questions.
+
+All three paired answer-accuracy comparisons remain significant after Bonferroni correction (Appendix~\ref{app:qa-protocol}). All four conditions correctly abstain on the unanswerable questions, so these questions do not distinguish the methods.
+
+\begin{table}[!ht]
+\centering
+\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Evidence condition & Answerable accuracy \\
+\midrule
+Closed-book & 3.2\% \\
+BM25-year & 58.9\% \\
+Hybrid + rerank & 71.4\% \\
+Oracle text evidence & 82.4\% \\
+\bottomrule
+\end{tabular}
+\caption{Answer accuracy on 660 answerable questions. Correct abstention on the 60 unanswerable questions is 100\% in every condition.}
+\label{tab:short-qa}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Question type & $n$ & Hybrid QA & Oracle QA \\
+\midrule
+Direct factual & 90 & .956 & 1.000 \\
+Numerical extraction & 90 & .778 & .878 \\
+Definition/policy & 60 & .883 & 1.000 \\
+Causal explanation & 75 & .933 & 1.000 \\
+Temporal/year-specific & 75 & .880 & .920 \\
+Table-grounded & 90 & .644 & .878 \\
+Multi-evidence & 90 & .622 & .978 \\
+Layout-sensitive & 90 & .133 & .044 \\
+\bottomrule
+\end{tabular}
+\caption{Answerable accuracy by question type. Hybrid uses MiniLM-reranked evidence; oracle uses annotated text evidence.}
+\label{tab:short-by-type}
+\end{table}
+
+\section{Conclusion}
+LongFinRAG combines human-screened questions with traceable PDF evidence to expose retrieval errors across reports, pages, objects, and complete evidence sets. Year filtering helps, but locating every required object remains difficult. Better retrieved evidence improves final answers, while layout-sensitive questions expose limits of text-only evidence. The benchmark helps identify where evidence retrieval fails and how those failures affect final answers.
+
+\section*{Limitations}
+The benchmark covers one organization and 15 reports; it does not establish cross-organization generalization. The reference-year filter is an oracle condition, not an evaluated report router. Questions are created from evidence and may share more words with it than natural user queries. Strict object matching can miss other valid evidence on the same page. The end-to-end study uses one generator and an automatic evaluator calibrated on 100 reviewed answers. Layout-sensitive questions are evaluated without image-based reasoning. The 60 unanswerable questions do not distinguish the four evidence conditions in this experiment.
+
+\section*{Ethics Statement}
+The benchmark uses public annual reports and contains no private user data. Financial-document RAG systems can produce unsupported answers that appear authoritative. Systems using this benchmark should provide traceable evidence and should not be treated as financial advice without expert review.
+
+\bibliography{references}
+\appendix
+\input{appendix}
+\end{document}
+
+

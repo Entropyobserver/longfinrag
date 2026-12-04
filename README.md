@@ -10,6 +10,7 @@ This replaces the repository's earlier Oil RAG/DRA working tree. Git history is 
 - `projects/finrag-benchmark/tests/`: synthetic regression tests; no model, PDF download or API call is needed.
 - `projects/finrag-benchmark/code-notes/`: English-first, then Chinese walkthroughs of scripts 01 and 02.
 - `projects/finrag-benchmark/release/source_manifest.csv`: original 15 reports, with official URLs and checksums.
+- `paper/`: current manuscript source and its supporting-file status.
 - `data/`: local-only location for downloaded PDFs and derived text; not bundled.
 
 ## Test the code
@@ -40,7 +41,7 @@ The information-extraction prototype reads two selected units from a locally rec
 
 ## Scope and limitations
 
-This is a **code-only research snapshot**, not a new or corrected benchmark-data release. The 720-question data, extracted report text, model outputs, participant/audit records, paper drafts and experimental results are intentionally excluded. Several historical stages require local intermediate files and manual annotations; there is no claim of one-command reproduction from this snapshot.
+This is a **research code snapshot with manuscript source**, not a new or corrected benchmark-data release. The 720-question data, extracted report text, model outputs, participant/audit records and experimental results are intentionally excluded. The current manuscript source is in [paper/](paper/); its appendix, bibliography, figures and compiled PDF have not yet been added. Several historical stages require local intermediate files and manual annotations; there is no claim of one-command reproduction from this snapshot.
 
 File/page audits have focused regression tests. Most later research scripts have not yet been individually re-audited. Page-level text, image and table-candidate flags are heuristics, not human quality judgments. In particular, table detection can both miss tables and flag graphics.
 
@@ -54,6 +55,6 @@ Code uses the MIT license. The separate [data-license policy](projects/finrag-be
 
 ## 中文
 
-本次只更新 LongFinRAG 代码，不包含另外四个项目、原始年报、抽取原文、模型、论文和私有审计记录。旧版 DRA 文件从最新版本移除，历史提交保留。
+本仓库包含 LongFinRAG 代码和 `paper/` 中的当前论文主文源码，不包含另外四个项目、原始年报、抽取原文、模型和私有审计记录。论文的附录、参考文献、图和编译后的 PDF 尚未加入。旧版 DRA 文件从最新版本移除，历史提交保留。
 
 先运行测试，再按需下载并重建本地数据。第 01、02 步已有测试；后续脚本尚未全部逐个审计。本次没有发布“已修复的 720 题”，也不保证所有历史实验可以一键复现。代码讲解入口在 `projects/finrag-benchmark/code-notes/`。

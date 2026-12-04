@@ -14,9 +14,11 @@ data/*
 **/results/
 **/tmp/
 **/paper/
+!/paper/
 **/model-cache/
 models/
 *.pdf
+!/paper/*.pdf
 *.safetensors
 *.pt
 *.pth
